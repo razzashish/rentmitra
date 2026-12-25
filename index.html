@@ -88,6 +88,8 @@ footer{text-align:center;color:#777;padding:25px;font-size:13px}
   <textarea id="address" required placeholder="पूरा पता"></textarea>
   <input id="pincode" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" placeholder="पिन कोड">
   <input id="rent" type="number" min="1" required placeholder="मासिक किराया (₹)">
+  <input id="upi" pattern="[A-Za-z0-9._\-]+@[A-Za-z0-9]+" placeholder="UPI ID (ज़रूरी नहीं), जैसे name@bank">
+  <p class="small">UPI ID सभी को दिखेगी। खाता नंबर, PIN या OTP कभी न लिखें।</p>
   <textarea id="details" placeholder="पानी, बिजली, फर्नीचर आदि"></textarea>
   <p class="small">📍 मैप पर दबाकर सही जगह चुनें।</p>
   <div id="propertyMap"></div>
@@ -254,6 +256,16 @@ function searchProperties() {
    a.target = "_blank";
   }
   add(card, "a", "📞 कॉल करें", "btn").href = "tel:" + p.phone;
+  add(card, "p", "💵 नकद: कमरा देखकर मालिक को दें और रसीद लें।", "small");
+  if (p.upi_id) {
+   add(card, "p", "UPI ID: " + p.upi_id, "small");
+   add(card, "button", "💳 UPI से बुकिंग भुगतान").onclick = () => {
+    if (!confirm("कमरा देखे और मालिक से मिले बिना पैसे न भेजें। RENTMITRA भुगतान की गारंटी नहीं लेता। आगे बढ़ें?")) return;
+    location.href = "upi://pay?pa=" + encodeURIComponent(p.upi_id) + "&pn=" + encodeURIComponent(p.owner_name) + "&cu=INR";
+   };
+   add(card, "button", "📋 UPI ID कॉपी करें", "grey").onclick = () =>
+    navigator.clipboard.writeText(p.upi_id).then(() => alert("UPI ID कॉपी हो गई।"), () => alert(p.upi_id));
+  }
   if (user && p.user_id === user.id) {
    const del = add(card, "button", "🗑️ डिलीट करें", "grey");
    del.onclick = async () => {
@@ -292,7 +304,7 @@ $("propertyForm").onsubmit = async e => {
   const {error} = await db.from("properties").insert({
    owner_name: val("ownerName"), phone: val("phone"), property_type: val("propertyType"),
    state: val("propertyState"), district: val("propertyDistrict"), address: val("address"),
-   pincode: val("pincode"), rent: Number(val("rent")), details: val("details"),
+   upi_id: val("upi") || null, pincode: val("pincode"), rent: Number(val("rent")), details: val("details"),
    photo_url: db.storage.from(BUCKET).getPublicUrl(path).data.publicUrl,
    latitude: point.lat, longitude: point.lng, is_available: true
   });
