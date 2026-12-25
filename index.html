@@ -32,6 +32,8 @@ button:disabled{opacity:.6}
 .hidden{display:none}
 #propertyMap{height:300px;border-radius:12px;margin:8px 0;z-index:1}
 footer{text-align:center;color:#777;padding:25px;font-size:13px}
+.actions{display:flex;gap:8px}
+.actions .btn{flex:1;padding:9px;font-size:13px}
 </style>
 </head>
 <body>
@@ -55,7 +57,8 @@ footer{text-align:center;color:#777;padding:25px;font-size:13px}
 </section>
 
 <section>
- <h3>🏘️ उपलब्ध प्रॉपर्टी</h3>
+ <button class="grey hidden" id="backButton" onclick="history.back()">⬅️ वापस</button>
+ <h3 id="listTitle">🏘️ उपलब्ध प्रॉपर्टी</h3>
  <p class="small" id="databaseStatus"></p>
  <div id="propertyList"></div>
 </section>
@@ -116,6 +119,7 @@ const BUCKET = "property-photos";
 const $ = id => document.getElementById(id);
 const val = id => $(id).value.trim();
 
+let bookings = [];
 let locations = {}, properties = [], category = "";
 let map = null, marker = null, point = null, user = null;
 
@@ -134,9 +138,28 @@ function add(parent, tag, text, cls) {
   category = type;
   document.querySelectorAll(".category").forEach(x => x.classList.toggle("active", x === b));
   searchProperties();
+  history.pushState({type}, "");
+  openCategory(label);
  };
  add($("propertyType"), "option", label).value = type;
 });
+
+// श्रेणी का अलग पेज
+function openCategory(title) {
+ document.querySelectorAll("main > section").forEach(x => x.style.display = x.contains($("propertyList")) ? "" : "none");
+ $("backButton").classList.remove("hidden");
+ $("listTitle").textContent = title;
+ window.scrollTo(0, 0);
+}
+window.onpopstate = () => {
+ document.querySelectorAll("main > section").forEach(x => x.style.display = "");
+ $("backButton").classList.add("hidden");
+ $("listTitle").textContent = "🏘️ उपलब्ध प्रॉपर्टी";
+ category = "";
+ document.querySelectorAll(".category").forEach(x => x.classList.remove("active"));
+ searchProperties();
+ $("categories").scrollIntoView();
+};
 
 // राज्य और जिले
 function fillDistricts(stateId, districtId) {
@@ -171,7 +194,7 @@ db.auth.onAuthStateChange((event, session) => {
  $("loggedInEmail").textContent = user ? "लॉगिन: " + user.email : "";
  $("authMessage").textContent = "";
  if (!user) closeForm();
- searchProperties();
+ setTimeout(loadProperties, 0);
 });
 
 async function sendOTP() {
@@ -226,6 +249,7 @@ async function loadProperties() {
  const {data, error} = await db.from("properties").select("*").eq("is_available", true).order("created_at", {ascending: false});
  if (error) return $("databaseStatus").textContent = "जानकारी लोड नहीं हुई: " + error.message;
  properties = data;
+ bookings = user ? (await db.from("bookings").select("*")).data || [] : [];
  searchProperties();
 }
 
@@ -250,14 +274,33 @@ function searchProperties() {
   add(card, "p", "📍 " + [p.address, p.district, p.state, p.pincode].filter(Boolean).join(", "), "small");
   add(card, "p", p.details, "small");
   add(card, "p", "मालिक: " + p.owner_name, "small");
-  if (p.latitude != null && p.longitude != null) {
-   const a = add(card, "a", "🗺️ मैप पर देखें", "btn grey");
-   a.href = "https://www.google.com/maps?q=" + p.latitude + "," + p.longitude;
-   a.target = "_blank";
-  }
-  add(card, "a", "📞 कॉल करें", "btn").href = "tel:" + p.phone;
   add(card, "p", "💵 नकद: कमरा देखकर मालिक को दें और रसीद लें।", "small");
-  if (p.upi_id) {
+  const mine = user && p.user_id === user.id;
+  const requests = bookings.filter(b => b.property_id === String(p.id));
+  if (p.is_booked) add(card, "p", "🔒 बुक्ड", "price");
+  if (mine) {
+   requests.forEach(b => add(card, "p", "बुकिंग अनुरोध: " + b.phone + " | " + (b.utr || "नकद"), "small"));
+   add(card, "button", p.is_booked ? "🔓 फिर खाली करें" : "✅ पैसा मिला, बुक करें").onclick = async () => {
+    if (!confirm(p.is_booked ? "फिर खाली दिखाएँ?" : "बैंक या हाथ में पैसा मिल गया है?")) return;
+    const {error} = await db.rpc("set_booked", {pid: String(p.id), val: !p.is_booked});
+    if (error) return alert(error.message);
+    loadProperties();
+   };
+  } else if (!p.is_booked) {
+   if (requests.length) add(card, "p", "⏳ अनुरोध भेजा गया। मालिक की पुष्टि बाकी है।", "small");
+   else add(card, "button", "📝 बुकिंग अनुरोध भेजें", "grey").onclick = async () => {
+    if (!user) return alert("पहले नीचे ईमेल OTP से लॉगिन करें।");
+    const phone = (prompt("आपका 10 अंकों का मोबाइल नंबर:") || "").trim();
+    if (!/^[6-9][0-9]{9}$/.test(phone)) return alert("सही नंबर लिखें।");
+    const utr = prompt("UPI से पैसा भेजा है तो 12 अंकों का UTR नंबर लिखें। नकद देंगे तो खाली छोड़ें।");
+    if (utr === null) return;
+    if (utr.trim() && !/^[0-9]{12}$/.test(utr.trim())) return alert("UTR 12 अंकों का होता है।");
+    const {error} = await db.from("bookings").insert({property_id: String(p.id), phone, utr: utr.trim() || null});
+    if (error) return alert("अनुरोध नहीं गया: " + error.message);
+    loadProperties();
+   };
+  }
+  if (p.upi_id && !p.is_booked) {
    add(card, "p", "UPI ID: " + p.upi_id, "small");
    add(card, "button", "💳 UPI से बुकिंग भुगतान").onclick = () => {
     if (!confirm("कमरा देखे और मालिक से मिले बिना पैसे न भेजें। RENTMITRA भुगतान की गारंटी नहीं लेता। आगे बढ़ें?")) return;
@@ -275,6 +318,13 @@ function searchProperties() {
     loadProperties();
    };
   }
+  const row = add(card, "div", "", "actions");
+  if (p.latitude != null && p.longitude != null) {
+   const a = add(row, "a", "🗺️ मैप", "btn grey");
+   a.href = "https://www.google.com/maps?q=" + p.latitude + "," + p.longitude;
+   a.target = "_blank";
+  }
+  add(row, "a", "📞 कॉल", "btn").href = "tel:" + p.phone;
  });
 }
 
