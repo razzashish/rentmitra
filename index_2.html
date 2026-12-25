@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta name="google-site-verification" content="DxUWvU0lbEpB3nJcHPuqgEm2oDmCFgeFrEfIDPtTccQ" />
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f47721">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>RENTMITRA - आपकी जगह आपका साथी</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f5f6fa;color:#222}
+header{background:#f47721;color:#fff;padding:18px;font-size:27px;font-weight:bold}
+header div{font-size:13px;font-weight:normal;margin-top:5px}
+main{padding:15px;max-width:850px;margin:auto}
+section{background:#fff;padding:15px;border-radius:13px;margin-bottom:16px}
+h3{margin-bottom:12px}
+input,select,textarea{width:100%;padding:13px;border:1px solid #ddd;border-radius:9px;margin:7px 0 12px;font-size:15px;background:#fff}
+button,.btn{display:block;width:100%;border:0;border-radius:9px;padding:13px;margin-top:8px;background:#f47721;color:#fff;font-size:15px;font-weight:bold;text-align:center;text-decoration:none;cursor:pointer}
+button:disabled{opacity:.6}
+.grey{background:#555}
+.categories{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.category{background:#fff;color:#222;border:2px solid #eee;margin:0}
+.category.active{border-color:#f47721;background:#fff1e7}
+.listing{border:1px solid #eee;border-radius:12px;padding:12px;margin-top:12px}
+.listing img{width:100%;height:190px;object-fit:cover;border-radius:9px}
+.price{color:#e56813;font-weight:bold;margin:7px 0}
+.small{font-size:13px;color:#666;margin:6px 0;line-height:1.5}
+.hidden{display:none}
+#propertyMap{height:300px;border-radius:12px;margin:8px 0;z-index:1}
+footer{text-align:center;color:#777;padding:25px;font-size:13px}
+.actions{display:flex;gap:8px}
+.actions .btn{flex:1;padding:9px;font-size:13px}
+</style>
+</head>
+<body>
+<header><img src="icon-192.png" alt="" width="36" height="36" style="vertical-align:middle;border:2px solid #fff;border-radius:9px"> RENTMITRA<div>आपकी जगह, आपका अपना साथी।</div></header>
+<main>
+
+<section>
+ <h3>📍 अपनी लोकेशन चुनें</h3>
+ <select id="state"><option value="">राज्य चुनें</option></select>
+ <select id="district" disabled><option value="">जिला चुनें</option></select>
+ <input id="city" placeholder="शहर / मोहल्ला / पिन कोड">
+ <p class="small" id="locationStatus"></p>
+</section>
+
+<section>
+ <h3>आपको क्या चाहिए?</h3>
+ <div class="categories" id="categories"></div>
+ <input id="searchText" placeholder="प्रॉपर्टी या जगह का नाम" style="margin-top:12px">
+ <button onclick="searchProperties()">खोजें</button>
+ <button class="grey" onclick="showAll()">सभी प्रॉपर्टी देखें</button>
+</section>
+
+<section>
+ <h3>🏘️ उपलब्ध प्रॉपर्टी</h3>
+ <p class="small" id="databaseStatus"></p>
+ <div id="propertyList"></div>
+</section>
+
+<section id="authSection">
+ <h3>🔐 मकान मालिक लॉगिन</h3>
+ <div id="loggedOutBox">
+  <input id="email" type="email" placeholder="अपना ईमेल लिखें">
+  <button id="sendButton" onclick="sendOTP()">ईमेल पर OTP भेजें</button>
+  <input id="otp" inputmode="numeric" maxlength="8" placeholder="ईमेल पर आया OTP" style="margin-top:12px">
+  <button onclick="verifyOTP()">OTP सत्यापित करें</button>
+ </div>
+ <div id="loggedInBox" class="hidden">
+  <p class="small" id="loggedInEmail"></p>
+  <button onclick="openForm()">+ अपनी प्रॉपर्टी जोड़ें</button>
+  <button class="grey" onclick="db.auth.signOut()">लॉगआउट करें</button>
+ </div>
+ <p class="small" id="authMessage"></p>
+</section>
+
+<section class="hidden" id="addForm">
+ <h3>नई प्रॉपर्टी जोड़ें</h3>
+ <form id="propertyForm">
+  <input id="ownerName" required placeholder="मालिक का नाम">
+  <input id="phone" type="tel" maxlength="10" pattern="[6-9][0-9]{9}" required placeholder="10 अंकों का मोबाइल नंबर">
+  <p class="small">यह नंबर सभी को दिखेगा।</p>
+  <select id="propertyType" required><option value="">प्रॉपर्टी का प्रकार</option></select>
+  <select id="propertyState" required><option value="">राज्य चुनें</option></select>
+  <select id="propertyDistrict" required disabled><option value="">जिला चुनें</option></select>
+  <textarea id="address" required placeholder="पूरा पता"></textarea>
+  <input id="pincode" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" placeholder="पिन कोड">
+  <input id="rent" type="number" min="1" required placeholder="मासिक किराया (₹)">
+  <input id="upi" pattern="[A-Za-z0-9._\-]+@[A-Za-z0-9]+" placeholder="UPI ID (ज़रूरी नहीं), जैसे name@bank">
+  <p class="small">UPI ID सभी को दिखेगी। खाता नंबर, PIN या OTP कभी न लिखें।</p>
+  <textarea id="details" placeholder="पानी, बिजली, फर्नीचर आदि"></textarea>
+  <p class="small">📍 मैप पर दबाकर सही जगह चुनें।</p>
+  <div id="propertyMap"></div>
+  <button type="button" onclick="locateMe()">📍 मेरी वर्तमान लोकेशन चुनें</button>
+  <p class="small" id="mapStatus">लोकेशन चुनना बाकी है।</p>
+  <label>प्रॉपर्टी की फोटो</label>
+  <input id="photo" type="file" accept="image/*" required>
+  <button id="submitButton">प्रॉपर्टी जोड़ें</button>
+  <button type="button" class="grey" onclick="closeForm()">रद्द करें</button>
+ </form>
+</section>
+</main>
+<footer>© 2026 RENTMITRA</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL = "https://bwusbkxmvykizjqsarqz.supabase.co";
+const SUPABASE_KEY = "sb_publishable_Ik1I89zY1_b2cMo9Sn6rBQ_yLOWnXwx";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const DATA_URL = "https://raw.githubusercontent.com/codingmation/indian-states-districts/main/data/india_states_districts.min.json";
+const BUCKET = "property-photos";
+
+const $ = id => document.getElementById(id);
+const val = id => $(id).value.trim();
+
+let bookings = [];
+let locations = {}, properties = [], category = "";
+let map = null, marker = null, point = null, user = null;
+
+function add(parent, tag, text, cls) {
+ const el = document.createElement(tag);
+ if (text) el.textContent = text;
+ if (cls) el.className = cls;
+ parent.appendChild(el);
+ return el;
+}
+
+// श्रेणियाँ
+[["Hostel","🏢 हॉस्टल"],["Single Room","🛏️ सिंगल रूम"],["Family Room","👨‍👩‍👧 फैमिली रूम"],["Flat / Apartment","🏬 फ्लैट"],["House","🏠 मकान"],["Shop","🏪 दुकान"],["Office","💼 ऑफिस"],["Commercial Space","🏗️ कमर्शियल"]].forEach(([type,label]) => {
+ const b = add($("categories"), "button", label, "category");
+ b.onclick = () => {
+  category = type;
+  document.querySelectorAll(".category").forEach(x => x.classList.toggle("active", x === b));
+  searchProperties();
+ };
+ add($("propertyType"), "option", label).value = type;
+});
+
+// राज्य और जिले
+function fillDistricts(stateId, districtId) {
+ const list = locations[$(stateId).value];
+ const menu = $(districtId);
+ menu.innerHTML = '<option value="">जिला चुनें</option>';
+ (list || []).forEach(d => add(menu, "option", d));
+ menu.disabled = !list;
+}
+$("state").onchange = () => fillDistricts("state", "district");
+$("propertyState").onchange = () => fillDistricts("propertyState", "propertyDistrict");
+
+async function loadLocations() {
+ try {
+  const res = await fetch(DATA_URL);
+  if (!res.ok) throw new Error();
+  (await res.json()).forEach(s => locations[s.name] = s.districts.map(d => d.name).sort());
+  Object.keys(locations).sort().forEach(name => {
+   add($("state"), "option", name);
+   add($("propertyState"), "option", name);
+  });
+ } catch (e) {
+  $("locationStatus").textContent = "राज्यों की सूची लोड नहीं हुई। पेज दोबारा खोलें।";
+ }
+}
+
+// लॉगिन
+db.auth.onAuthStateChange((event, session) => {
+ user = session ? session.user : null;
+ $("loggedOutBox").classList.toggle("hidden", !!user);
+ $("loggedInBox").classList.toggle("hidden", !user);
+ $("loggedInEmail").textContent = user ? "लॉगिन: " + user.email : "";
+ $("authMessage").textContent = "";
+ if (!user) closeForm();
+ setTimeout(loadProperties, 0);
+});
+
+async function sendOTP() {
+ if (!val("email")) return $("authMessage").textContent = "ईमेल लिखें।";
+ $("sendButton").disabled = true;
+ const {error} = await db.auth.signInWithOtp({email: val("email")});
+ $("authMessage").textContent = error ? "OTP नहीं भेजा गया: " + error.message : "OTP ईमेल पर भेज दिया गया है।";
+ $("sendButton").disabled = false;
+}
+
+async function verifyOTP() {
+ const {error} = await db.auth.verifyOtp({email: val("email"), token: val("otp"), type: "email"});
+ if (error) $("authMessage").textContent = "OTP गलत या पुराना है: " + error.message;
+ else $("otp").value = "";
+}
+
+// मैप
+function openForm() {
+ $("addForm").classList.remove("hidden");
+ if (!map && window.L) {
+  map = L.map("propertyMap").setView([22.5, 82], 4);
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom: 19, attribution: "© OpenStreetMap"}).addTo(map);
+  map.on("click", e => setPoint(e.latlng));
+ }
+ if (map) setTimeout(() => map.invalidateSize(), 300);
+ $("addForm").scrollIntoView({behavior: "smooth"});
+}
+
+function closeForm() { $("addForm").classList.add("hidden"); }
+
+function setPoint(p) {
+ point = {lat: p.lat, lng: p.lng};
+ if (!marker) {
+  marker = L.marker(point, {draggable: true}).addTo(map);
+  marker.on("dragend", () => setPoint(marker.getLatLng()));
+ } else marker.setLatLng(point);
+ $("mapStatus").textContent = "लोकेशन चुनी गई: " + p.lat.toFixed(5) + ", " + p.lng.toFixed(5);
+}
+
+function locateMe() {
+ if (!navigator.geolocation || !map) return $("mapStatus").textContent = "GPS या मैप उपलब्ध नहीं है।";
+ navigator.geolocation.getCurrentPosition(pos => {
+  const p = {lat: pos.coords.latitude, lng: pos.coords.longitude};
+  map.setView(p, 16);
+  setPoint(p);
+ }, () => $("mapStatus").textContent = "लोकेशन नहीं मिली। मैप पर खुद पिन लगाएँ।", {enableHighAccuracy: true, timeout: 15000});
+}
+
+// प्रॉपर्टी दिखाना
+async function loadProperties() {
+ $("databaseStatus").textContent = "लोड हो रही हैं...";
+ const {data, error} = await db.from("properties").select("*").eq("is_available", true).order("created_at", {ascending: false});
+ if (error) return $("databaseStatus").textContent = "जानकारी लोड नहीं हुई: " + error.message;
+ properties = data;
+ bookings = user ? (await db.from("bookings").select("*")).data || [] : [];
+ searchProperties();
+}
+
+function searchProperties() {
+ const words = [val("city"), val("searchText")].map(w => w.toLowerCase());
+ const list = properties.filter(p => {
+  const all = [p.property_type, p.address, p.district, p.state, p.pincode, p.details].join(" ").toLowerCase();
+  return (!category || p.property_type === category) &&
+   (!val("state") || p.state === val("state")) &&
+   (!val("district") || p.district === val("district")) &&
+   words.every(w => all.includes(w));
+ });
+
+ $("databaseStatus").textContent = list.length ? list.length + " प्रॉपर्टी मिलीं।" : "कोई प्रॉपर्टी नहीं मिली।";
+ $("propertyList").innerHTML = "";
+
+ list.forEach(p => {
+  const card = add($("propertyList"), "div", "", "listing");
+  if (p.photo_url) add(card, "img").src = p.photo_url;
+  add(card, "h4", p.property_type);
+  add(card, "p", "₹" + p.rent + " / महीना", "price");
+  add(card, "p", "📍 " + [p.address, p.district, p.state, p.pincode].filter(Boolean).join(", "), "small");
+  add(card, "p", p.details, "small");
+  add(card, "p", "मालिक: " + p.owner_name, "small");
+  add(card, "p", "💵 नकद: कमरा देखकर मालिक को दें और रसीद लें।", "small");
+  const mine = user && p.user_id === user.id;
+  const requests = bookings.filter(b => b.property_id === String(p.id));
+  if (p.is_booked) add(card, "p", "🔒 बुक्ड", "price");
+  if (mine) {
+   requests.forEach(b => add(card, "p", "बुकिंग अनुरोध: " + b.phone + " | " + (b.utr || "नकद"), "small"));
+   add(card, "button", p.is_booked ? "🔓 फिर खाली करें" : "✅ पैसा मिला, बुक करें").onclick = async () => {
+    if (!confirm(p.is_booked ? "फिर खाली दिखाएँ?" : "बैंक या हाथ में पैसा मिल गया है?")) return;
+    const {error} = await db.rpc("set_booked", {pid: String(p.id), val: !p.is_booked});
+    if (error) return alert(error.message);
+    loadProperties();
+   };
+  } else if (!p.is_booked) {
+   if (requests.length) add(card, "p", "⏳ अनुरोध भेजा गया। मालिक की पुष्टि बाकी है।", "small");
+   else add(card, "button", "📝 बुकिंग अनुरोध भेजें", "grey").onclick = async () => {
+    if (!user) return alert("पहले नीचे ईमेल OTP से लॉगिन करें।");
+    const phone = (prompt("आपका 10 अंकों का मोबाइल नंबर:") || "").trim();
+    if (!/^[6-9][0-9]{9}$/.test(phone)) return alert("सही नंबर लिखें।");
+    const utr = prompt("UPI से पैसा भेजा है तो 12 अंकों का UTR नंबर लिखें। नकद देंगे तो खाली छोड़ें।");
+    if (utr === null) return;
+    if (utr.trim() && !/^[0-9]{12}$/.test(utr.trim())) return alert("UTR 12 अंकों का होता है।");
+    const {error} = await db.from("bookings").insert({property_id: String(p.id), phone, utr: utr.trim() || null});
+    if (error) return alert("अनुरोध नहीं गया: " + error.message);
+    loadProperties();
+   };
+  }
+  if (p.upi_id && !p.is_booked) {
+   add(card, "p", "UPI ID: " + p.upi_id, "small");
+   add(card, "button", "💳 UPI से बुकिंग भुगतान").onclick = () => {
+    if (!confirm("कमरा देखे और मालिक से मिले बिना पैसे न भेजें। RENTMITRA भुगतान की गारंटी नहीं लेता। आगे बढ़ें?")) return;
+    location.href = "upi://pay?pa=" + encodeURIComponent(p.upi_id) + "&pn=" + encodeURIComponent(p.owner_name) + "&cu=INR";
+   };
+   add(card, "button", "📋 UPI ID कॉपी करें", "grey").onclick = () =>
+    navigator.clipboard.writeText(p.upi_id).then(() => alert("UPI ID कॉपी हो गई।"), () => alert(p.upi_id));
+  }
+  if (user && p.user_id === user.id) {
+   const del = add(card, "button", "🗑️ डिलीट करें", "grey");
+   del.onclick = async () => {
+    if (!confirm("ये प्रॉपर्टी डिलीट करें?")) return;
+    const {data, error} = await db.from("properties").delete().eq("id", p.id).select();
+    if (error || !data.length) return alert("डिलीट नहीं हुई।");
+    loadProperties();
+   };
+  }
+  const row = add(card, "div", "", "actions");
+  if (p.latitude != null && p.longitude != null) {
+   const a = add(row, "a", "🗺️ मैप", "btn grey");
+   a.href = "https://www.google.com/maps?q=" + p.latitude + "," + p.longitude;
+   a.target = "_blank";
+  }
+  add(row, "a", "📞 कॉल", "btn").href = "tel:" + p.phone;
+ });
+}
+
+function showAll() {
+ category = "";
+ document.querySelectorAll(".category").forEach(x => x.classList.remove("active"));
+ $("state").value = $("city").value = $("searchText").value = "";
+ fillDistricts("state", "district");
+ searchProperties();
+}
+
+// नई प्रॉपर्टी
+$("propertyForm").onsubmit = async e => {
+ e.preventDefault();
+ const file = $("photo").files[0];
+ if (!user) return alert("पहले लॉगिन करें।");
+ if (!point) return alert("मैप पर लोकेशन चुनें।");
+ if (file.size > 5 * 1024 * 1024) return alert("फोटो 5 MB से छोटी रखें।");
+
+ $("submitButton").disabled = true;
+ $("submitButton").textContent = "जोड़ी जा रही है...";
+ try {
+  const path = user.id + "/" + Date.now() + "." + file.name.split(".").pop().toLowerCase();
+  const upload = await db.storage.from(BUCKET).upload(path, file);
+  if (upload.error) throw upload.error;
+
+  const {error} = await db.from("properties").insert({
+   owner_name: val("ownerName"), phone: val("phone"), property_type: val("propertyType"),
+   state: val("propertyState"), district: val("propertyDistrict"), address: val("address"),
+   upi_id: val("upi") || null, pincode: val("pincode"), rent: Number(val("rent")), details: val("details"),
+   photo_url: db.storage.from(BUCKET).getPublicUrl(path).data.publicUrl,
+   latitude: point.lat, longitude: point.lng, is_available: true
+  });
+  if (error) throw error;
+
+  alert("प्रॉपर्टी जुड़ गई!");
+  $("propertyForm").reset();
+  fillDistricts("propertyState", "propertyDistrict");
+  if (marker) marker.remove();
+  marker = point = null;
+  $("mapStatus").textContent = "लोकेशन चुनना बाकी है।";
+  closeForm();
+  loadProperties();
+ } catch (err) {
+  alert("प्रॉपर्टी नहीं जुड़ी: " + err.message);
+ } finally {
+  $("submitButton").disabled = false;
+  $("submitButton").textContent = "प्रॉपर्टी जोड़ें";
+ }
+};
+
+loadLocations();
+loadProperties();
+</script>
+</body>
+</html>
