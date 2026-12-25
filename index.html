@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>RENTMITRA - आपकी जगह आपका साथी</title>
+<title>Kirazo - आपकी जगह आपका साथी</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -43,11 +43,28 @@ nav button.on{color:#222;font-weight:bold}
 nav button.on i{background:#fff1e7;color:#f47721}
 body{padding-bottom:90px}
 dialog{width:92%;max-width:420px;margin:auto;border:0;border-radius:13px;padding:16px}
+body{background:#fff7f0}
+header{border-radius:0 0 24px 24px}
+section{border-radius:20px;box-shadow:0 4px 14px #0000000d}
+#homeTop{background:none;box-shadow:none;padding:0}
+.banner{background:linear-gradient(135deg,#9a3f00,#f47721);color:#fff;border-radius:20px;padding:18px}
+.banner b{display:block;font-size:20px}.banner span{font-size:13px}
+.banner button{background:#fff;color:#9a3f00;width:auto;margin-top:12px}
+.categories{grid-template-columns:repeat(4,1fr);gap:8px}
+.category{padding:10px 2px;border:0;background:none;font-size:12px}
+.category b{display:flex;width:52px;height:52px;margin:0 auto 6px;border-radius:50%;background:#fff1e7;align-items:center;justify-content:center;font-size:25px;border:2px solid transparent}
+.category.active{background:none}.category.active b{border-color:#f47721}
+.actions .heart{flex:0 0 48px;background:#fff1e7}
 </style>
 </head>
 <body>
-<header><img src="icon-192.png" alt="" width="36" height="36" style="vertical-align:middle;border:2px solid #fff;border-radius:9px"> RENTMITRA<div>आपकी जगह, आपका अपना साथी।</div></header>
+<header><img src="icon-192.png" alt="" width="36" height="36" style="vertical-align:middle;border:2px solid #fff;border-radius:9px"> Kirazo<div>आपकी जगह, आपका अपना साथी।</div></header>
 <main>
+<section id="homeTop">
+ <input id="quick" type="search" enterkeyhint="search" placeholder="🔎 मोहल्ला, शहर या पिन खोजें">
+ <div class="banner"><b>किराये का घर, अपने ही शहर में</b><span>मालिक से सीधे बात करें</span>
+  <button onclick="showTab('login'); if (user) openForm()">＋ प्रॉपर्टी जोड़ें</button></div>
+</section>
 
 <section>
  <h3>📍 अपनी लोकेशन चुनें</h3>
@@ -61,8 +78,8 @@ dialog{width:92%;max-width:420px;margin:auto;border:0;border-radius:13px;padding
  <h3>आपको क्या चाहिए?</h3>
  <div class="categories" id="categories"></div>
  <input id="searchText" placeholder="प्रॉपर्टी या जगह का नाम" style="margin-top:12px">
- <button onclick="searchProperties()">खोजें</button>
- <button class="grey" onclick="showAll()">सभी प्रॉपर्टी देखें</button>
+ <button onclick="openResults('🔎 खोज के नतीजे')">खोजें</button>
+ <button class="grey" onclick="showAll(); openResults('🏘️ सभी प्रॉपर्टी')">सभी प्रॉपर्टी देखें</button>
 </section>
 
 <section>
@@ -114,6 +131,7 @@ dialog{width:92%;max-width:420px;margin:auto;border:0;border-radius:13px;padding
  </form>
 </section>
 <section id="myBookings"><h3>📒 मेरी बुकिंग</h3><div id="bookingList"></div></section>
+<section id="savedSection"><h3>❤️ पसंद की प्रॉपर्टी</h3><div id="savedList"></div></section>
 </main>
 <dialog id="bookDialog">
  <form id="bookForm">
@@ -131,10 +149,11 @@ dialog{width:92%;max-width:420px;margin:auto;border:0;border-radius:13px;padding
 </dialog>
 <nav>
  <button data-go="prop"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg></i>प्रॉपर्टी</button>
+ <button data-go="saved"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20s-8-5-8-11a4.5 4.5 0 018-3 4.5 4.5 0 018 3c0 6-8 11-8 11z"/></svg></i>पसंद</button>
  <button data-go="book"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg></i>मेरी बुकिंग</button>
  <button data-go="login"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4a4 4 0 100 8 4 4 0 000-8zM4 21c0-4 4-6 8-6s8 2 8 6"/></svg></i>लॉगिन</button>
 </nav>
-<footer>© 2026 RENTMITRA</footer>
+<footer>© 2026 Kirazo</footer>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -171,9 +190,18 @@ function add(parent, tag, text, cls) {
   openCategory(label);
  };
  add($("propertyType"), "option", label).value = type;
+ const [icon, ...words] = label.split(" ");
+ b.textContent = "";
+ add(b, "b", icon);
+ add(b, "span", words.join(" "));
 });
 
 // श्रेणी का अलग पेज
+function openResults(title) {
+ searchProperties();
+ history.pushState({list: true}, "");
+ openCategory(title);
+}
 function openCategory(title) {
  document.querySelectorAll("main > section").forEach(x => x.style.display = x.contains($("propertyList")) ? "" : "none");
  $("backButton").classList.remove("hidden");
@@ -296,6 +324,7 @@ function searchProperties() {
  $("databaseStatus").textContent = list.length ? list.length + " प्रॉपर्टी मिलीं।" : "कोई प्रॉपर्टी नहीं मिली।";
  $("propertyList").innerHTML = "";
  renderBookings();
+ renderSaved();
 
  list.forEach(p => {
   const card = add($("propertyList"), "div", "", "listing");
@@ -330,7 +359,7 @@ function searchProperties() {
   if (p.upi_id && !p.is_booked) {
    add(card, "p", "UPI ID: " + p.upi_id, "small");
    add(card, "button", "💳 UPI से बुकिंग भुगतान").onclick = () => {
-    if (!confirm("कमरा देखे और मालिक से मिले बिना पैसे न भेजें। RENTMITRA भुगतान की गारंटी नहीं लेता। आगे बढ़ें?")) return;
+    if (!confirm("कमरा देखे और मालिक से मिले बिना पैसे न भेजें। Kirazo भुगतान की गारंटी नहीं लेता। आगे बढ़ें?")) return;
     location.href = "upi://pay?pa=" + encodeURIComponent(p.upi_id) + "&pn=" + encodeURIComponent(p.owner_name) + "&cu=INR";
    };
    add(card, "button", "📋 UPI ID कॉपी करें", "grey").onclick = () =>
@@ -346,6 +375,8 @@ function searchProperties() {
    };
   }
   const row = add(card, "div", "", "actions");
+  const heart = add(row, "button", getSaved().includes(String(p.id)) ? "❤️" : "🤍", "btn heart");
+  heart.onclick = () => toggleSaved(String(p.id));
   if (p.latitude != null && p.longitude != null) {
    const a = add(row, "a", "🗺️ मैप", "btn grey");
    a.href = "https://www.google.com/maps?q=" + p.latitude + "," + p.longitude;
@@ -368,8 +399,8 @@ let bookingId = null, tab = "prop";
 function showTab(name) {
  tab = name;
  document.querySelectorAll("main > section").forEach(x => {
-  const group = x.id === "myBookings" ? "book" : x.id === "authSection" || x.id === "addForm" ? "login" : "prop";
-  x.style.display = group === name ? "" : "none";
+  const group = x.id === "savedSection" ? "saved" : x.id === "myBookings" ? "book" : x.id === "authSection" || x.id === "addForm" ? "login" : "prop";
+  x.style.display = group === name && !x.contains($("propertyList")) ? "" : "none";
  });
  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.go === name));
  window.scrollTo(0, 0);
@@ -378,6 +409,36 @@ document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
  if (history.state) { history.replaceState(null, ""); window.onpopstate(); }
  showTab(b.dataset.go);
 });
+
+function getSaved() {
+ try { return JSON.parse(localStorage.getItem("saved")) || []; } catch (e) { return []; }
+}
+function toggleSaved(id) {
+ const list = getSaved();
+ const next = list.includes(id) ? list.filter(x => x !== id) : [...list, id];
+ try { localStorage.setItem("saved", JSON.stringify(next)); } catch (e) {}
+ searchProperties();
+}
+function renderSaved() {
+ const box = $("savedList");
+ box.innerHTML = "";
+ const list = properties.filter(p => getSaved().includes(String(p.id)));
+ if (!list.length) add(box, "p", "अभी कुछ सेव नहीं है। 🤍 दबाकर सेव करें।", "small");
+ list.forEach(p => {
+  const card = add(box, "div", "", "listing");
+  if (p.photo_url) add(card, "img").src = p.photo_url;
+  add(card, "h3", p.property_type + " - ₹" + p.rent);
+  add(card, "p", p.address, "small");
+  add(card, "a", "📞 कॉल करें", "btn").href = "tel:" + p.phone;
+  add(card, "button", "हटाएँ", "grey").onclick = () => toggleSaved(String(p.id));
+ });
+}
+
+$("quick").onkeydown = e => {
+ if (e.key !== "Enter") return;
+ $("searchText").value = val("quick");
+ openResults("🔎 खोज के नतीजे");
+};
 
 function renderBookings() {
  const box = $("bookingList");
