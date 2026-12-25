@@ -166,6 +166,7 @@ db.auth.onAuthStateChange((event, session) => {
  $("loggedInEmail").textContent = user ? "लॉगिन: " + user.email : "";
  $("authMessage").textContent = "";
  if (!user) closeForm();
+ searchProperties();
 });
 
 async function sendOTP() {
@@ -250,6 +251,15 @@ function searchProperties() {
    a.target = "_blank";
   }
   add(card, "a", "📞 कॉल करें", "btn").href = "tel:" + p.phone;
+  if (user && p.user_id === user.id) {
+   const del = add(card, "button", "🗑️ डिलीट करें", "grey");
+   del.onclick = async () => {
+    if (!confirm("ये प्रॉपर्टी डिलीट करें?")) return;
+    const {data, error} = await db.from("properties").delete().eq("id", p.id).select();
+    if (error || !data.length) return alert("डिलीट नहीं हुई।");
+    loadProperties();
+   };
+  }
  });
 }
 
@@ -305,4 +315,4 @@ loadLocations();
 loadProperties();
 </script>
 </body>
-</html
+</html>
