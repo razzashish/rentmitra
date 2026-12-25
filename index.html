@@ -4,7 +4,7 @@
 <meta name="google-site-verification" content="DxUWvU0lbEpB3nJcHPuqgEm2oDmCFgeFrEfIDPtTccQ" />
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#f47721">
+<meta name="theme-color" content="#0f4c43">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -55,10 +55,34 @@ section{border-radius:20px;box-shadow:0 4px 14px #0000000d}
 .category b{display:flex;width:52px;height:52px;margin:0 auto 6px;border-radius:50%;background:#fff1e7;align-items:center;justify-content:center;font-size:25px;border:2px solid transparent}
 .category.active{background:none}.category.active b{border-color:#f47721}
 .actions .heart{flex:0 0 48px;background:#fff1e7}
+/* Kirazo theme */
+:root{--g:#0f4c43;--y:#f6b83c;--c:#fbf6ea}
+body{background:var(--c);font-family:system-ui,sans-serif}
+header{background:var(--g);border-radius:0 0 50% 50%/0 0 28px 28px;text-align:center;padding-bottom:30px}
+h3{color:var(--g)}
+section{border:1px solid #efe4cc;box-shadow:none}
+input,select,textarea{border:0;border-bottom:2px solid #d9ccae;border-radius:10px;background:#fffdf8}
+button,.btn{background:var(--g);border-radius:30px}
+.grey{background:#6d776f}
+.banner{background:var(--y);color:var(--g);border-radius:120px 120px 20px 20px;text-align:center;padding:30px 18px 18px}
+.banner button{background:var(--g);color:#fff}
+.category{background:none;color:var(--g)}
+.category b{width:60px;height:68px;border-radius:30px 30px 8px 8px;background:#e6efe9}
+.category.active b{background:var(--y);border-color:var(--g)}
+.listing{background:#fffdf8;border-color:#e6d9b8;border-radius:80px 80px 18px 18px;padding:10px}
+.listing img{border-radius:72px 72px 10px 10px}
+.price{display:inline-block;background:var(--y);color:var(--g);padding:7px 16px 7px 24px;clip-path:polygon(14px 0,100% 0,100% 100%,14px 100%,0 50%)}
+.actions .heart{background:#e6efe9}
+nav{left:12px;right:12px;bottom:10px;border:0;border-radius:40px;background:var(--g);overflow:hidden}
+nav button{background:none;color:#cfe0d9;border-radius:0}
+nav i{color:#cfe0d9}
+nav button.on{background:none;color:#fff}
+nav button.on i{background:var(--y);color:var(--g)}
+body{padding-bottom:110px}
 </style>
 </head>
 <body>
-<header><img src="icon-192.png" alt="" width="36" height="36" style="vertical-align:middle;border:2px solid #fff;border-radius:9px"> Kirazo<div>आपकी जगह, आपका अपना साथी।</div></header>
+<header><img src="icon-192.png" alt="" width="36" height="36" style="vertical-align:middle;border:2px solid #f6b83c;border-radius:9px"> Kirazo<div>आपकी जगह, आपका अपना साथी।</div></header>
 <main>
 <section id="homeTop">
  <input id="quick" type="search" enterkeyhint="search" placeholder="🔎 मोहल्ला, शहर या पिन खोजें">
