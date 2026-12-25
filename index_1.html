@@ -32,6 +32,13 @@ button:disabled{opacity:.6}
 .hidden{display:none}
 #propertyMap{height:300px;border-radius:12px;margin:8px 0;z-index:1}
 footer{text-align:center;color:#777;padding:25px;font-size:13px}
+.actions{display:flex;gap:8px}
+.actions .btn{flex:1;padding:9px;font-size:13px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#fff;border-top:1px solid #ddd;z-index:1000;padding-bottom:env(safe-area-inset-bottom,0)}
+nav button{margin:0;border-radius:0;background:#fff;color:#777;font-size:13px}
+nav button.on{color:#f47721;background:#fff1e7}
+body{padding-bottom:70px}
+dialog{width:92%;max-width:420px;margin:auto;border:0;border-radius:13px;padding:16px}
 </style>
 </head>
 <body>
@@ -55,13 +62,14 @@ footer{text-align:center;color:#777;padding:25px;font-size:13px}
 </section>
 
 <section>
- <h3>🏘️ उपलब्ध प्रॉपर्टी</h3>
+ <button class="grey hidden" id="backButton" onclick="history.back()">⬅️ वापस</button>
+ <h3 id="listTitle">🏘️ उपलब्ध प्रॉपर्टी</h3>
  <p class="small" id="databaseStatus"></p>
  <div id="propertyList"></div>
 </section>
 
 <section id="authSection">
- <h3>🔐 मकान मालिक लॉगिन</h3>
+ <h3>🔐 लॉगिन (ग्राहक / मकान मालिक)</h3>
  <div id="loggedOutBox">
   <input id="email" type="email" placeholder="अपना ईमेल लिखें">
   <button id="sendButton" onclick="sendOTP()">ईमेल पर OTP भेजें</button>
@@ -101,7 +109,27 @@ footer{text-align:center;color:#777;padding:25px;font-size:13px}
   <button type="button" class="grey" onclick="closeForm()">रद्द करें</button>
  </form>
 </section>
+<section id="myBookings"><h3>📒 मेरी बुकिंग</h3><div id="bookingList"></div></section>
 </main>
+<dialog id="bookDialog">
+ <form id="bookForm">
+  <h3>📝 बुकिंग फॉर्म</h3>
+  <input id="bName" required placeholder="आपका नाम">
+  <input id="bPhone" type="tel" maxlength="10" pattern="[6-9][0-9]{9}" required placeholder="मोबाइल नंबर">
+  <input id="bEmail" type="email" required placeholder="ईमेल">
+  <textarea id="bAddress" required placeholder="आपका पता"></textarea>
+  <input id="bAadhaar" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" required placeholder="आधार के आखिरी 4 अंक">
+  <input id="bUtr" inputmode="numeric" maxlength="12" pattern="[0-9]{12}" placeholder="UPI UTR (नकद हो तो खाली)">
+  <p class="small">यह जानकारी सिर्फ़ इस प्रॉपर्टी के मालिक को दिखेगी। पूरा आधार नंबर न लिखें।</p>
+  <button>अनुरोध भेजें</button>
+  <button type="button" class="grey" onclick="bookDialog.close()">रद्द करें</button>
+ </form>
+</dialog>
+<nav>
+ <button data-go="prop">🏘️<br>प्रॉपर्टी</button>
+ <button data-go="book">📒<br>मेरी बुकिंग</button>
+ <button data-go="login">👤<br>लॉगिन</button>
+</nav>
 <footer>© 2026 RENTMITRA</footer>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -135,9 +163,29 @@ function add(parent, tag, text, cls) {
   category = type;
   document.querySelectorAll(".category").forEach(x => x.classList.toggle("active", x === b));
   searchProperties();
+  history.pushState({type}, "");
+  openCategory(label);
  };
  add($("propertyType"), "option", label).value = type;
 });
+
+// श्रेणी का अलग पेज
+function openCategory(title) {
+ document.querySelectorAll("main > section").forEach(x => x.style.display = x.contains($("propertyList")) ? "" : "none");
+ $("backButton").classList.remove("hidden");
+ $("listTitle").textContent = title;
+ window.scrollTo(0, 0);
+}
+window.onpopstate = () => {
+ document.querySelectorAll("main > section").forEach(x => x.style.display = "");
+ $("backButton").classList.add("hidden");
+ $("listTitle").textContent = "🏘️ उपलब्ध प्रॉपर्टी";
+ category = "";
+ document.querySelectorAll(".category").forEach(x => x.classList.remove("active"));
+ searchProperties();
+ showTab("prop");
+ $("categories").scrollIntoView();
+};
 
 // राज्य और जिले
 function fillDistricts(stateId, districtId) {
@@ -243,6 +291,7 @@ function searchProperties() {
 
  $("databaseStatus").textContent = list.length ? list.length + " प्रॉपर्टी मिलीं।" : "कोई प्रॉपर्टी नहीं मिली।";
  $("propertyList").innerHTML = "";
+ renderBookings();
 
  list.forEach(p => {
   const card = add($("propertyList"), "div", "", "listing");
@@ -252,18 +301,12 @@ function searchProperties() {
   add(card, "p", "📍 " + [p.address, p.district, p.state, p.pincode].filter(Boolean).join(", "), "small");
   add(card, "p", p.details, "small");
   add(card, "p", "मालिक: " + p.owner_name, "small");
-  if (p.latitude != null && p.longitude != null) {
-   const a = add(card, "a", "🗺️ मैप पर देखें", "btn grey");
-   a.href = "https://www.google.com/maps?q=" + p.latitude + "," + p.longitude;
-   a.target = "_blank";
-  }
-  add(card, "a", "📞 कॉल करें", "btn").href = "tel:" + p.phone;
   add(card, "p", "💵 नकद: कमरा देखकर मालिक को दें और रसीद लें।", "small");
   const mine = user && p.user_id === user.id;
   const requests = bookings.filter(b => b.property_id === String(p.id));
   if (p.is_booked) add(card, "p", "🔒 बुक्ड", "price");
   if (mine) {
-   requests.forEach(b => add(card, "p", "बुकिंग अनुरोध: " + b.phone + " | " + (b.utr || "नकद"), "small"));
+   requests.forEach(b => add(card, "p", "बुकिंग अनुरोध: " + [b.name, b.phone, b.email, b.address, "आधार XXXX-" + b.aadhaar_last4, b.utr || "नकद"].join(" | "), "small"));
    add(card, "button", p.is_booked ? "🔓 फिर खाली करें" : "✅ पैसा मिला, बुक करें").onclick = async () => {
     if (!confirm(p.is_booked ? "फिर खाली दिखाएँ?" : "बैंक या हाथ में पैसा मिल गया है?")) return;
     const {error} = await db.rpc("set_booked", {pid: String(p.id), val: !p.is_booked});
@@ -273,15 +316,11 @@ function searchProperties() {
   } else if (!p.is_booked) {
    if (requests.length) add(card, "p", "⏳ अनुरोध भेजा गया। मालिक की पुष्टि बाकी है।", "small");
    else add(card, "button", "📝 बुकिंग अनुरोध भेजें", "grey").onclick = async () => {
-    if (!user) return alert("पहले नीचे ईमेल OTP से लॉगिन करें।");
-    const phone = (prompt("आपका 10 अंकों का मोबाइल नंबर:") || "").trim();
-    if (!/^[6-9][0-9]{9}$/.test(phone)) return alert("सही नंबर लिखें।");
-    const utr = prompt("UPI से पैसा भेजा है तो 12 अंकों का UTR नंबर लिखें। नकद देंगे तो खाली छोड़ें।");
-    if (utr === null) return;
-    if (utr.trim() && !/^[0-9]{12}$/.test(utr.trim())) return alert("UTR 12 अंकों का होता है।");
-    const {error} = await db.from("bookings").insert({property_id: String(p.id), phone, utr: utr.trim() || null});
-    if (error) return alert("अनुरोध नहीं गया: " + error.message);
-    loadProperties();
+    if (!user) return showTab("login");
+    bookingId = String(p.id);
+    $("bookForm").reset();
+    $("bEmail").value = user.email;
+    $("bookDialog").showModal();
    };
   }
   if (p.upi_id && !p.is_booked) {
@@ -302,6 +341,13 @@ function searchProperties() {
     loadProperties();
    };
   }
+  const row = add(card, "div", "", "actions");
+  if (p.latitude != null && p.longitude != null) {
+   const a = add(row, "a", "🗺️ मैप", "btn grey");
+   a.href = "https://www.google.com/maps?q=" + p.latitude + "," + p.longitude;
+   a.target = "_blank";
+  }
+  add(row, "a", "📞 कॉल", "btn").href = "tel:" + p.phone;
  });
 }
 
@@ -312,6 +358,51 @@ function showAll() {
  fillDistricts("state", "district");
  searchProperties();
 }
+
+// नीचे का मेन्यू
+let bookingId = null, tab = "prop";
+function showTab(name) {
+ tab = name;
+ document.querySelectorAll("main > section").forEach(x => {
+  const group = x.id === "myBookings" ? "book" : x.id === "authSection" || x.id === "addForm" ? "login" : "prop";
+  x.style.display = group === name ? "" : "none";
+ });
+ document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.go === name));
+ window.scrollTo(0, 0);
+}
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
+ if (history.state) { history.replaceState(null, ""); window.onpopstate(); }
+ showTab(b.dataset.go);
+});
+
+function renderBookings() {
+ const box = $("bookingList");
+ box.innerHTML = "";
+ const mine = user ? bookings.filter(b => b.user_id === user.id) : [];
+ if (!mine.length) add(box, "p", user ? "अभी कोई बुकिंग नहीं है।" : "बुकिंग देखने के लिए लॉगिन करें।", "small");
+ mine.forEach(b => {
+  const p = properties.find(x => String(x.id) === b.property_id);
+  const card = add(box, "div", "", "listing");
+  add(card, "h3", p ? p.property_type + " - ₹" + p.rent : "प्रॉपर्टी हटा दी गई");
+  if (p) {
+   add(card, "p", p.address, "small");
+   add(card, "p", p.is_booked ? "🔒 प्रॉपर्टी बुक्ड है। मालिक से पुष्टि करें।" : "⏳ पुष्टि बाकी है", "small");
+   add(card, "a", "📞 मालिक को कॉल करें", "btn").href = "tel:" + p.phone;
+  }
+ });
+}
+
+$("bookForm").onsubmit = async e => {
+ e.preventDefault();
+ const {error} = await db.from("bookings").insert({
+  property_id: bookingId, name: val("bName"), phone: val("bPhone"), email: val("bEmail"),
+  address: val("bAddress"), aadhaar_last4: val("bAadhaar"), utr: val("bUtr") || null
+ });
+ if (error) return alert("अनुरोध नहीं गया: " + error.message);
+ $("bookDialog").close();
+ alert("अनुरोध भेज दिया गया।");
+ loadProperties();
+};
 
 // नई प्रॉपर्टी
 $("propertyForm").onsubmit = async e => {
@@ -353,6 +444,7 @@ $("propertyForm").onsubmit = async e => {
  }
 };
 
+showTab("prop");
 loadLocations();
 loadProperties();
 </script>
