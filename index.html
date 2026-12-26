@@ -102,6 +102,8 @@ nav button,nav i{color:#c5d2f3}
 .offers button{margin:0;height:110px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
 .offers button i{font-style:normal;font-size:38px}
 .offers div{grid-template-columns:1fr}.offers button{height:auto;padding:0;background:none;overflow:hidden}.offers img{display:block;width:100%;height:auto;border-radius:14px}
+@media(min-width:700px){main{max-width:1000px}.offers div{grid-template-columns:1fr 1fr}.offers img{aspect-ratio:16/10;object-fit:cover;object-position:left top}.search{display:flex;gap:8px;align-items:center;max-width:760px;margin:auto}.search select,.search input{margin:0}.search button{margin:0;width:auto;padding:13px 30px}.hero .post,nav{max-width:520px;margin-left:auto;margin-right:auto}}
+#detail{max-width:700px;max-height:92vh;overflow:auto}#detail img{width:100%;border-radius:10px}#detail iframe{width:100%;height:230px;border:0;border-radius:10px}#detail p{margin:8px 0;line-height:1.5}
 </style>
 </head>
 <body>
@@ -116,6 +118,7 @@ nav button,nav i{color:#c5d2f3}
    <select id="heroType"><option value="">सभी प्रकार की प्रॉपर्टी</option></select>
    <input id="quick" type="search" enterkeyhint="search" placeholder="📍 मोहल्ला, शहर या पिन">
    <button onclick="heroSearch()">खोजें</button>
+   <button id="nearButton" onclick="nearMe()">📍 मेरे पास की प्रॉपर्टी</button>
   </div>
   <button class="post" onclick="showTab('login'); if (user) openForm()">＋ Free में प्रॉपर्टी जोड़ें</button>
  </div>
@@ -179,6 +182,8 @@ nav button,nav i{color:#c5d2f3}
   <select id="propertyState" required><option value="">राज्य चुनें</option></select>
   <select id="propertyDistrict" required disabled><option value="">जिला चुनें</option></select>
   <textarea id="address" required placeholder="पूरा पता"></textarea>
+  <input id="ownerEmail" type="email" placeholder="मालिक की ईमेल (ज़रूरी नहीं, सभी को दिखेगी)">
+  <input id="market" maxlength="60" placeholder="बाज़ार की दूरी, जैसे 500 मीटर">
   <input id="pincode" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" placeholder="पिन कोड">
   <input id="rent" type="number" min="1" required placeholder="मासिक किराया (₹)">
   <input id="upi" pattern="[A-Za-z0-9._\-]+@[A-Za-z0-9]+" placeholder="UPI ID (ज़रूरी नहीं), जैसे name@bank">
@@ -210,16 +215,38 @@ nav button,nav i{color:#c5d2f3}
   <button type="button" class="grey" onclick="bookDialog.close()">रद्द करें</button>
  </form>
 </dialog>
+<dialog id="detail"></dialog>
 <nav>
  <button data-go="prop"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg></i>प्रॉपर्टी</button>
  <button data-go="saved"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20s-8-5-8-11a4.5 4.5 0 018-3 4.5 4.5 0 018 3c0 6-8 11-8 11z"/></svg></i>पसंद</button>
  <button data-go="book"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg></i>मेरी बुकिंग</button>
  <button data-go="login"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4a4 4 0 100 8 4 4 0 000-8zM4 21c0-4 4-6 8-6s8 2 8 6"/></svg></i>लॉगिन</button>
 </nav>
-<footer>© 2026 Basavo</footer>
+<footer><a href="about.html">About Basavo</a><br>© 2026 Basavo · Founder: Razz Ashish</footer>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+var myPos = null;
+function distanceKm(p) {
+ if (p.latitude == null || p.longitude == null) return 1e9;
+ const r = Math.PI / 180;
+ const x = Math.sin((p.latitude - myPos.lat) * r / 2) ** 2 + Math.cos(myPos.lat * r) * Math.cos(p.latitude * r) * Math.sin((p.longitude - myPos.lng) * r / 2) ** 2;
+ return 12742 * Math.asin(Math.sqrt(x));
+}
+function nearMe() {
+ if (!navigator.geolocation) return alert("इस फ़ोन में लोकेशन उपलब्ध नहीं है।");
+ const b = $("nearButton");
+ b.disabled = true; b.textContent = "लोकेशन ढूँढ रहे हैं...";
+ const done = () => { b.disabled = false; b.textContent = "📍 मेरे पास की प्रॉपर्टी"; };
+ navigator.geolocation.getCurrentPosition(pos => {
+  done();
+  showAll();
+  myPos = {lat: pos.coords.latitude, lng: pos.coords.longitude};
+  openResults("📍 आपके पास की प्रॉपर्टी");
+ }, () => { done(); alert("लोकेशन नहीं मिली। फ़ोन का GPS चालू करें और अनुमति दें।"); }, {enableHighAccuracy: true, timeout: 15000});
+}
+</script>
 <script>
 const SUPABASE_URL = "https://bwusbkxmvykizjqsarqz.supabase.co";
 const SUPABASE_KEY = "sb_publishable_Ik1I89zY1_b2cMo9Sn6rBQ_yLOWnXwx";
@@ -384,6 +411,7 @@ function searchProperties() {
    words.every(w => all.includes(w));
  });
 
+ if (myPos) list.sort((a, b) => distanceKm(a) - distanceKm(b));
  $("databaseStatus").textContent = list.length ? list.length + " प्रॉपर्टी मिलीं।" : "कोई प्रॉपर्टी नहीं मिली।";
  $("propertyList").innerHTML = "";
  renderBookings();
@@ -393,6 +421,7 @@ function searchProperties() {
   const card = add($("propertyList"), "div", "", "listing");
   if (p.photo_url) add(card, "img").src = p.photo_url;
   add(card, "h4", p.property_type);
+  if (myPos && p.latitude != null && p.longitude != null) add(card, "p", "📏 आपसे लगभग " + distanceKm(p).toFixed(1) + " km", "price");
   add(card, "p", "₹" + p.rent + " / महीना", "price");
   add(card, "p", "📍 " + [p.address, p.district, p.state, p.pincode].filter(Boolean).join(", "), "small");
   add(card, "p", p.details, "small");
@@ -437,6 +466,9 @@ function searchProperties() {
     loadProperties();
    };
   }
+  if (!mine) add(card, "button", "🚩 रिपोर्ट करें", "grey").onclick = () => reportProperty(String(p.id));
+  add(card, "button", "🔍 पूरी जानकारी").onclick = () => showDetails(p);
+  if (p.photo_url) card.querySelector("img").onclick = () => showDetails(p);
   const row = add(card, "div", "", "actions");
   const heart = add(row, "button", getSaved().includes(String(p.id)) ? "❤️" : "🤍", "btn heart");
   heart.onclick = () => toggleSaved(String(p.id));
@@ -550,13 +582,13 @@ $("propertyForm").onsubmit = async e => {
   const {error} = await db.from("properties").insert({
    owner_name: val("ownerName"), phone: val("phone"), property_type: val("propertyType"),
    state: val("propertyState"), district: val("propertyDistrict"), address: val("address"),
-   upi_id: val("upi") || null, pincode: val("pincode"), rent: Number(val("rent")), details: val("details"),
+   upi_id: val("upi") || null, owner_email: val("ownerEmail") || null, market_distance: val("market") || null, pincode: val("pincode"), rent: Number(val("rent")), details: val("details"),
    photo_url: db.storage.from(BUCKET).getPublicUrl(path).data.publicUrl,
    latitude: point.lat, longitude: point.lng, is_available: true
   });
   if (error) throw error;
 
-  alert("प्रॉपर्टी जमा हो गई। जाँच के बाद सबको दिखेगी।");
+  alert("प्रॉपर्टी जुड़ गई। अब सबको दिखेगी।");
   $("propertyForm").reset();
   fillDistricts("propertyState", "propertyDistrict");
   if (marker) marker.remove();
@@ -615,7 +647,44 @@ function heroSearch() {
 }
 function pick(i) { document.querySelectorAll(".category")[i].click(); }
 $("quick").onkeydown = e => { if (e.key === "Enter") heroSearch(); };
-window.addEventListener("popstate", () => { $("searchText").value = ""; searchProperties(); });
+window.addEventListener("popstate", () => { $("searchText").value = ""; myPos = null; searchProperties(); });
+</script>
+<script>
+async function reportProperty(id) {
+ if (!user) { alert("रिपोर्ट करने के लिए पहले लॉगिन करें।"); return showTab("login"); }
+ const reason = (prompt("क्या गड़बड़ है? (जैसे: नकली, गलत फोटो, पैसे माँग रहा है)") || "").trim();
+ if (!reason) return;
+ const {error} = await db.from("reports").insert({property_id: id, reason: reason.slice(0, 500)});
+ if (error) return alert(error.code === "23505" ? "आप इसकी रिपोर्ट पहले ही भेज चुके हैं।" : "रिपोर्ट नहीं गई: " + error.message);
+ alert("रिपोर्ट भेज दी गई। धन्यवाद!");
+}
+</script>
+<script>
+function showDetails(p) {
+ const d = $("detail");
+ d.innerHTML = "";
+ add(d, "button", "✖ बंद करें", "grey").onclick = () => d.close();
+ if (p.photo_url) add(d, "img").src = p.photo_url;
+ add(d, "h3", p.property_type + " - ₹" + p.rent + " / महीना");
+ [["📍 पता", [p.address, p.district, p.state, p.pincode].filter(Boolean).join(", ")],
+  ["🛒 बाज़ार की दूरी", p.market_distance],
+  ["📝 सुविधाएँ", p.details],
+  ["👤 मालिक", p.owner_name],
+  ["📱 मोबाइल", p.phone],
+  ["✉️ ईमेल", p.owner_email]].forEach(([k, v]) => add(d, "p", k + ": " + (v || "नहीं बताया")));
+ add(d, "a", "📞 कॉल करें", "btn").href = "tel:" + p.phone;
+ const w = add(d, "a", "💬 WhatsApp करें", "btn");
+ w.href = "https://wa.me/91" + p.phone; w.target = "_blank";
+ if (p.owner_email) add(d, "a", "✉️ ईमेल भेजें", "btn").href = "mailto:" + p.owner_email;
+ if (p.latitude != null && p.longitude != null) {
+  const la = Number(p.latitude), lo = Number(p.longitude);
+  add(d, "iframe").src = "https://www.openstreetmap.org/export/embed.html?bbox=" + [lo - .01, la - .007, lo + .01, la + .007].join(",") + "&marker=" + la + "," + lo;
+  const a = add(d, "a", "🧭 रास्ता देखें", "btn grey");
+  a.href = "https://www.google.com/maps/dir/?api=1&destination=" + la + "," + lo; a.target = "_blank";
+ }
+ d.showModal();
+ d.scrollTop = 0;
+}
 </script>
 </body>
 </html>
