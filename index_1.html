@@ -4,11 +4,11 @@
 <meta name="google-site-verification" content="DxUWvU0lbEpB3nJcHPuqgEm2oDmCFgeFrEfIDPtTccQ" />
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#f47721">
+<meta name="theme-color" content="#0f4c43">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>RENTMITRA - आपकी जगह आपका साथी</title>
+<title>Basavo - आपका अपना घर</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -43,11 +43,65 @@ nav button.on{color:#222;font-weight:bold}
 nav button.on i{background:#fff1e7;color:#f47721}
 body{padding-bottom:90px}
 dialog{width:92%;max-width:420px;margin:auto;border:0;border-radius:13px;padding:16px}
+body{background:#fff7f0}
+header{border-radius:0 0 24px 24px}
+section{border-radius:20px;box-shadow:0 4px 14px #0000000d}
+#homeTop{background:none;box-shadow:none;padding:0}
+.banner{background:linear-gradient(135deg,#9a3f00,#f47721);color:#fff;border-radius:20px;padding:18px}
+.banner b{display:block;font-size:20px}.banner span{font-size:13px}
+.banner button{background:#fff;color:#9a3f00;width:auto;margin-top:12px}
+.categories{grid-template-columns:repeat(4,1fr);gap:8px}
+.category{padding:10px 2px;border:0;background:none;font-size:12px}
+.category b{display:flex;width:52px;height:52px;margin:0 auto 6px;border-radius:50%;background:#fff1e7;align-items:center;justify-content:center;font-size:25px;border:2px solid transparent}
+.category.active{background:none}.category.active b{border-color:#f47721}
+.actions .heart{flex:0 0 48px;background:#fff1e7}
+/* Basavo theme */
+:root{--g:#0f4c43;--y:#f6b83c;--c:#fbf6ea}
+body{background:var(--c);font-family:system-ui,sans-serif}
+header{background:var(--g);border-radius:0 0 50% 50%/0 0 28px 28px;text-align:center;padding-bottom:30px}
+h3{color:var(--g)}
+section{border:1px solid #efe4cc;box-shadow:none}
+input,select,textarea{border:0;border-bottom:2px solid #d9ccae;border-radius:10px;background:#fffdf8}
+button,.btn{background:var(--g);border-radius:30px}
+.grey{background:#6d776f}
+.banner{background:var(--y);color:var(--g);border-radius:120px 120px 20px 20px;text-align:center;padding:30px 18px 18px}
+.banner button{background:var(--g);color:#fff}
+.category{background:none;color:var(--g)}
+.category b{width:60px;height:68px;border-radius:30px 30px 8px 8px;background:#e6efe9}
+.category.active b{background:var(--y);border-color:var(--g)}
+.listing{background:#fffdf8;border-color:#e6d9b8;border-radius:80px 80px 18px 18px;padding:10px}
+.listing img{border-radius:72px 72px 10px 10px}
+.price{display:inline-block;background:var(--y);color:var(--g);padding:7px 16px 7px 24px;clip-path:polygon(14px 0,100% 0,100% 100%,14px 100%,0 50%)}
+.actions .heart{background:#e6efe9}
+nav{left:12px;right:12px;bottom:10px;border:0;border-radius:40px;background:var(--g);overflow:hidden}
+nav button{background:none;color:#cfe0d9;border-radius:0}
+nav i{color:#cfe0d9}
+nav button.on{background:none;color:#fff}
+nav button.on i{background:var(--y);color:var(--g)}
+body{padding-bottom:110px}
+nav{left:0;right:0;bottom:0;border-radius:18px 18px 0 0;background:#000}
+nav button{flex:1;min-width:0;padding:8px 0 10px;font-size:11px;color:#fff;background:none}
+nav i{width:auto;height:28px;padding:2px;margin:0 auto 2px;color:#fff;background:none}
+nav button.on{color:#2f9bf0}
+nav button.on i{color:#2f9bf0;background:none}
+@media(min-width:800px){nav{position:sticky;top:0;bottom:auto;border-radius:0}body{padding-bottom:0}}
 </style>
 </head>
 <body>
-<header><img src="icon-192.png" alt="" width="36" height="36" style="vertical-align:middle;border:2px solid #fff;border-radius:9px"> RENTMITRA<div>आपकी जगह, आपका अपना साथी।</div></header>
+<header><img src="icon-192.png" alt="" width="36" height="36" style="vertical-align:middle;border:2px solid #f6b83c;border-radius:9px"> Basavo<div>आपका अपना घर।</div></header>
+<nav>
+ <button data-go="home"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8v10H3zM10 21v-6h4v6"/></svg></i><span>Home</span></button>
+ <button data-go="prop"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4a7 7 0 100 14 7 7 0 000-14zM16 16l5 5"/></svg></i><span>Property</span></button>
+ <button data-go="book"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v16H4zM4 10h16M8 3v4M16 3v4M9 15l2 2 4-4"/></svg></i><span>Booking</span></button>
+ <button data-go="login"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4a4 4 0 100 8 4 4 0 000-8zM4 21c0-4 4-6 8-6s8 2 8 6"/></svg></i><span>Login</span></button>
+ <button data-go="more"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h11M4 17h9"/></svg></i><span>More</span></button>
+</nav>
 <main>
+<section id="homeTop">
+ <input id="quick" type="search" enterkeyhint="search" placeholder="🔎 मोहल्ला, शहर या पिन खोजें">
+ <div class="banner"><b>किराये का घर, अपने ही शहर में</b><span>मालिक से सीधे बात करें</span>
+  <button onclick="showTab('login'); if (user) openForm()">＋ प्रॉपर्टी जोड़ें</button></div>
+</section>
 
 <section>
  <h3>📍 अपनी लोकेशन चुनें</h3>
@@ -101,7 +155,7 @@ dialog{width:92%;max-width:420px;margin:auto;border:0;border-radius:13px;padding
   <input id="pincode" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" placeholder="पिन कोड">
   <input id="rent" type="number" min="1" required placeholder="मासिक किराया (₹)">
   <input id="upi" pattern="[A-Za-z0-9._\-]+@[A-Za-z0-9]+" placeholder="UPI ID (ज़रूरी नहीं), जैसे name@bank">
-  <p class="small">UPI ID सभी को दिखेगी। खाता नंबर, PIN या OTP कभी न लिखें।</p>
+  <p class="small">UPI ID जाँच के बाद ही सबको दिखेगी। खाता नंबर, PIN या OTP कभी न लिखें।</p>
   <textarea id="details" placeholder="पानी, बिजली, फर्नीचर आदि"></textarea>
   <p class="small">📍 मैप पर दबाकर सही जगह चुनें।</p>
   <div id="propertyMap"></div>
@@ -114,6 +168,14 @@ dialog{width:92%;max-width:420px;margin:auto;border:0;border-radius:13px;padding
  </form>
 </section>
 <section id="myBookings"><h3>📒 मेरी बुकिंग</h3><div id="bookingList"></div></section>
+<section id="savedSection"><h3>❤️ पसंद की प्रॉपर्टी</h3><div id="savedList"></div></section>
+<section id="moreSection"><h3>More</h3>
+ <button onclick="showTab('saved')">❤️ Saved Properties</button>
+ <button onclick="showTab('login'); if (user) openForm()">🏠 List Your Property</button>
+ <a class="btn hidden" id="helpLink">📞 Help &amp; Support</a>
+ <button class="grey" onclick="$('about').classList.toggle('hidden')">ℹ️ About Us</button>
+ <p class="small hidden" id="about">Basavo पर किराये के कमरे, मकान, फ्लैट और दुकान खोजे जा सकते हैं। पैसे देने से पहले प्रॉपर्टी खुद देखें और मालिक से मिलें।</p>
+</section>
 </main>
 <dialog id="bookDialog">
  <form id="bookForm">
@@ -122,19 +184,14 @@ dialog{width:92%;max-width:420px;margin:auto;border:0;border-radius:13px;padding
   <input id="bPhone" type="tel" maxlength="10" pattern="[6-9][0-9]{9}" required placeholder="मोबाइल नंबर">
   <input id="bEmail" type="email" required placeholder="ईमेल">
   <textarea id="bAddress" required placeholder="आपका पता"></textarea>
-  <input id="bAadhaar" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" required placeholder="आधार के आखिरी 4 अंक">
   <input id="bUtr" inputmode="numeric" maxlength="12" pattern="[0-9]{12}" placeholder="UPI UTR (नकद हो तो खाली)">
-  <p class="small">यह जानकारी सिर्फ़ इस प्रॉपर्टी के मालिक को दिखेगी। पूरा आधार नंबर न लिखें।</p>
+  <p class="small">यह जानकारी सिर्फ़ इस प्रॉपर्टी के मालिक को दिखेगी।</p>
   <button>अनुरोध भेजें</button>
   <button type="button" class="grey" onclick="bookDialog.close()">रद्द करें</button>
  </form>
 </dialog>
-<nav>
- <button data-go="prop"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg></i>प्रॉपर्टी</button>
- <button data-go="book"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg></i>मेरी बुकिंग</button>
- <button data-go="login"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4a4 4 0 100 8 4 4 0 000-8zM4 21c0-4 4-6 8-6s8 2 8 6"/></svg></i>लॉगिन</button>
-</nav>
-<footer>© 2026 RENTMITRA</footer>
+
+<footer>© 2026 Basavo</footer>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -171,6 +228,10 @@ function add(parent, tag, text, cls) {
   openCategory(label);
  };
  add($("propertyType"), "option", label).value = type;
+ const [icon, ...words] = label.split(" ");
+ b.textContent = "";
+ add(b, "b", icon);
+ add(b, "span", words.join(" "));
 });
 
 // श्रेणी का अलग पेज
@@ -183,6 +244,7 @@ function openCategory(title) {
  document.querySelectorAll("main > section").forEach(x => x.style.display = x.contains($("propertyList")) ? "" : "none");
  $("backButton").classList.remove("hidden");
  $("listTitle").textContent = title;
+ markTab("prop");
  window.scrollTo(0, 0);
 }
 window.onpopstate = () => {
@@ -192,8 +254,7 @@ window.onpopstate = () => {
  category = "";
  document.querySelectorAll(".category").forEach(x => x.classList.remove("active"));
  searchProperties();
- showTab("prop");
- $("categories").scrollIntoView();
+ showTab("home");
 };
 
 // राज्य और जिले
@@ -228,6 +289,7 @@ db.auth.onAuthStateChange((event, session) => {
  $("loggedInBox").classList.toggle("hidden", !user);
  $("loggedInEmail").textContent = user ? "लॉगिन: " + user.email : "";
  $("authMessage").textContent = "";
+ document.querySelector('nav [data-go="login"] span').textContent = user ? "My Account" : "Login";
  if (!user) closeForm();
  setTimeout(loadProperties, 0);
 });
@@ -301,6 +363,7 @@ function searchProperties() {
  $("databaseStatus").textContent = list.length ? list.length + " प्रॉपर्टी मिलीं।" : "कोई प्रॉपर्टी नहीं मिली।";
  $("propertyList").innerHTML = "";
  renderBookings();
+ renderSaved();
 
  list.forEach(p => {
   const card = add($("propertyList"), "div", "", "listing");
@@ -315,7 +378,7 @@ function searchProperties() {
   const requests = bookings.filter(b => b.property_id === String(p.id));
   if (p.is_booked) add(card, "p", "🔒 बुक्ड", "price");
   if (mine) {
-   requests.forEach(b => add(card, "p", "बुकिंग अनुरोध: " + [b.name, b.phone, b.email, b.address, "आधार XXXX-" + b.aadhaar_last4, b.utr || "नकद"].join(" | "), "small"));
+   requests.forEach(b => add(card, "p", "बुकिंग अनुरोध: " + [b.name, b.phone, b.email, b.address, b.utr || "नकद"].join(" | "), "small"));
    add(card, "button", p.is_booked ? "🔓 फिर खाली करें" : "✅ पैसा मिला, बुक करें").onclick = async () => {
     if (!confirm(p.is_booked ? "फिर खाली दिखाएँ?" : "बैंक या हाथ में पैसा मिल गया है?")) return;
     const {error} = await db.rpc("set_booked", {pid: String(p.id), val: !p.is_booked});
@@ -332,10 +395,10 @@ function searchProperties() {
     $("bookDialog").showModal();
    };
   }
-  if (p.upi_id && !p.is_booked) {
+  if (p.upi_id && p.upi_verified && !p.is_booked) {
    add(card, "p", "UPI ID: " + p.upi_id, "small");
    add(card, "button", "💳 UPI से बुकिंग भुगतान").onclick = () => {
-    if (!confirm("कमरा देखे और मालिक से मिले बिना पैसे न भेजें। RENTMITRA भुगतान की गारंटी नहीं लेता। आगे बढ़ें?")) return;
+    if (!confirm("कमरा देखे और मालिक से मिले बिना पैसे न भेजें। Basavo भुगतान की गारंटी नहीं लेता। आगे बढ़ें?")) return;
     location.href = "upi://pay?pa=" + encodeURIComponent(p.upi_id) + "&pn=" + encodeURIComponent(p.owner_name) + "&cu=INR";
    };
    add(card, "button", "📋 UPI ID कॉपी करें", "grey").onclick = () =>
@@ -351,6 +414,8 @@ function searchProperties() {
    };
   }
   const row = add(card, "div", "", "actions");
+  const heart = add(row, "button", getSaved().includes(String(p.id)) ? "❤️" : "🤍", "btn heart");
+  heart.onclick = () => toggleSaved(String(p.id));
   if (p.latitude != null && p.longitude != null) {
    const a = add(row, "a", "🗺️ मैप", "btn grey");
    a.href = "https://www.google.com/maps?q=" + p.latitude + "," + p.longitude;
@@ -370,19 +435,54 @@ function showAll() {
 
 // नीचे का मेन्यू
 let bookingId = null, tab = "prop";
+function markTab(name) {
+ const active = name === "saved" ? "more" : name;
+ document.querySelectorAll("nav button").forEach(x => x.classList.toggle("on", x.dataset.go === active));
+}
 function showTab(name) {
  tab = name;
+ const ids = {homeTop: "home", savedSection: "saved", myBookings: "book", authSection: "login", addForm: "login", moreSection: "more"};
  document.querySelectorAll("main > section").forEach(x => {
-  const group = x.id === "myBookings" ? "book" : x.id === "authSection" || x.id === "addForm" ? "login" : "prop";
-  x.style.display = group === name && !x.contains($("propertyList")) ? "" : "none";
+  const group = ids[x.id] || (x.contains($("propertyList")) ? "prop" : "home");
+  x.style.display = group === name ? "" : "none";
  });
- document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.go === name));
+ markTab(name);
  window.scrollTo(0, 0);
 }
 document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
  if (history.state) { history.replaceState(null, ""); window.onpopstate(); }
  showTab(b.dataset.go);
 });
+
+function getSaved() {
+ try { return JSON.parse(localStorage.getItem("saved")) || []; } catch (e) { return []; }
+}
+function toggleSaved(id) {
+ const list = getSaved();
+ const next = list.includes(id) ? list.filter(x => x !== id) : [...list, id];
+ try { localStorage.setItem("saved", JSON.stringify(next)); } catch (e) {}
+ searchProperties();
+}
+function renderSaved() {
+ const box = $("savedList");
+ box.innerHTML = "";
+ const list = properties.filter(p => getSaved().includes(String(p.id)));
+ if (!list.length) add(box, "p", "अभी कुछ सेव नहीं है। 🤍 दबाकर सेव करें।", "small");
+ list.forEach(p => {
+  const card = add(box, "div", "", "listing");
+  if (p.photo_url) add(card, "img").src = p.photo_url;
+  add(card, "h3", p.property_type + " - ₹" + p.rent);
+  add(card, "p", p.address, "small");
+  add(card, "a", "📞 कॉल करें", "btn").href = "tel:" + p.phone;
+  add(card, "button", "हटाएँ", "grey").onclick = () => toggleSaved(String(p.id));
+ });
+}
+
+$("quick").onkeydown = e => {
+ if (e.key !== "Enter") return;
+ $("searchText").value = val("quick");
+ openResults("🔎 खोज के नतीजे");
+};
 
 function renderBookings() {
  const box = $("bookingList");
@@ -405,7 +505,7 @@ $("bookForm").onsubmit = async e => {
  e.preventDefault();
  const {error} = await db.from("bookings").insert({
   property_id: bookingId, name: val("bName"), phone: val("bPhone"), email: val("bEmail"),
-  address: val("bAddress"), aadhaar_last4: val("bAadhaar"), utr: val("bUtr") || null
+  address: val("bAddress"), utr: val("bUtr") || null
  });
  if (error) return alert("अनुरोध नहीं गया: " + error.message);
  $("bookDialog").close();
@@ -437,7 +537,7 @@ $("propertyForm").onsubmit = async e => {
   });
   if (error) throw error;
 
-  alert("प्रॉपर्टी जुड़ गई!");
+  alert("प्रॉपर्टी जमा हो गई। जाँच के बाद सबको दिखेगी।");
   $("propertyForm").reset();
   fillDistricts("propertyState", "propertyDistrict");
   if (marker) marker.remove();
@@ -453,7 +553,13 @@ $("propertyForm").onsubmit = async e => {
  }
 };
 
-showTab("prop");
+showTab("home");
+// Help & Support का नंबर यहाँ लिखें, जैसे "9876543210"
+const SUPPORT_PHONE = "";
+if (SUPPORT_PHONE) {
+ $("helpLink").href = "tel:" + SUPPORT_PHONE;
+ $("helpLink").classList.remove("hidden");
+}
 loadLocations();
 loadProperties();
 </script>
