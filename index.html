@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Kirazo - आपकी जगह आपका साथी</title>
+<title>Basavo - आपका अपना घर</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -55,7 +55,7 @@ section{border-radius:20px;box-shadow:0 4px 14px #0000000d}
 .category b{display:flex;width:52px;height:52px;margin:0 auto 6px;border-radius:50%;background:#fff1e7;align-items:center;justify-content:center;font-size:25px;border:2px solid transparent}
 .category.active{background:none}.category.active b{border-color:#f47721}
 .actions .heart{flex:0 0 48px;background:#fff1e7}
-/* Kirazo theme */
+/* Basavo theme */
 :root{--g:#0f4c43;--y:#f6b83c;--c:#fbf6ea}
 body{background:var(--c);font-family:system-ui,sans-serif}
 header{background:var(--g);border-radius:0 0 50% 50%/0 0 28px 28px;text-align:center;padding-bottom:30px}
@@ -82,7 +82,7 @@ body{padding-bottom:110px}
 </style>
 </head>
 <body>
-<header><img src="icon-192.png" alt="" width="36" height="36" style="vertical-align:middle;border:2px solid #f6b83c;border-radius:9px"> Kirazo<div>आपकी जगह, आपका अपना साथी।</div></header>
+<header><img src="icon-192.png" alt="" width="36" height="36" style="vertical-align:middle;border:2px solid #f6b83c;border-radius:9px"> Basavo<div>आपका अपना घर।</div></header>
 <main>
 <section id="homeTop">
  <input id="quick" type="search" enterkeyhint="search" placeholder="🔎 मोहल्ला, शहर या पिन खोजें">
@@ -142,7 +142,7 @@ body{padding-bottom:110px}
   <input id="pincode" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" placeholder="पिन कोड">
   <input id="rent" type="number" min="1" required placeholder="मासिक किराया (₹)">
   <input id="upi" pattern="[A-Za-z0-9._\-]+@[A-Za-z0-9]+" placeholder="UPI ID (ज़रूरी नहीं), जैसे name@bank">
-  <p class="small">UPI ID सभी को दिखेगी। खाता नंबर, PIN या OTP कभी न लिखें।</p>
+  <p class="small">UPI ID जाँच के बाद ही सबको दिखेगी। खाता नंबर, PIN या OTP कभी न लिखें।</p>
   <textarea id="details" placeholder="पानी, बिजली, फर्नीचर आदि"></textarea>
   <p class="small">📍 मैप पर दबाकर सही जगह चुनें।</p>
   <div id="propertyMap"></div>
@@ -164,9 +164,8 @@ body{padding-bottom:110px}
   <input id="bPhone" type="tel" maxlength="10" pattern="[6-9][0-9]{9}" required placeholder="मोबाइल नंबर">
   <input id="bEmail" type="email" required placeholder="ईमेल">
   <textarea id="bAddress" required placeholder="आपका पता"></textarea>
-  <input id="bAadhaar" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" required placeholder="आधार के आखिरी 4 अंक">
   <input id="bUtr" inputmode="numeric" maxlength="12" pattern="[0-9]{12}" placeholder="UPI UTR (नकद हो तो खाली)">
-  <p class="small">यह जानकारी सिर्फ़ इस प्रॉपर्टी के मालिक को दिखेगी। पूरा आधार नंबर न लिखें।</p>
+  <p class="small">यह जानकारी सिर्फ़ इस प्रॉपर्टी के मालिक को दिखेगी।</p>
   <button>अनुरोध भेजें</button>
   <button type="button" class="grey" onclick="bookDialog.close()">रद्द करें</button>
  </form>
@@ -177,7 +176,7 @@ body{padding-bottom:110px}
  <button data-go="book"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg></i>मेरी बुकिंग</button>
  <button data-go="login"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4a4 4 0 100 8 4 4 0 000-8zM4 21c0-4 4-6 8-6s8 2 8 6"/></svg></i>लॉगिन</button>
 </nav>
-<footer>© 2026 Kirazo</footer>
+<footer>© 2026 Basavo</footer>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -363,7 +362,7 @@ function searchProperties() {
   const requests = bookings.filter(b => b.property_id === String(p.id));
   if (p.is_booked) add(card, "p", "🔒 बुक्ड", "price");
   if (mine) {
-   requests.forEach(b => add(card, "p", "बुकिंग अनुरोध: " + [b.name, b.phone, b.email, b.address, "आधार XXXX-" + b.aadhaar_last4, b.utr || "नकद"].join(" | "), "small"));
+   requests.forEach(b => add(card, "p", "बुकिंग अनुरोध: " + [b.name, b.phone, b.email, b.address, b.utr || "नकद"].join(" | "), "small"));
    add(card, "button", p.is_booked ? "🔓 फिर खाली करें" : "✅ पैसा मिला, बुक करें").onclick = async () => {
     if (!confirm(p.is_booked ? "फिर खाली दिखाएँ?" : "बैंक या हाथ में पैसा मिल गया है?")) return;
     const {error} = await db.rpc("set_booked", {pid: String(p.id), val: !p.is_booked});
@@ -380,10 +379,10 @@ function searchProperties() {
     $("bookDialog").showModal();
    };
   }
-  if (p.upi_id && !p.is_booked) {
+  if (p.upi_id && p.upi_verified && !p.is_booked) {
    add(card, "p", "UPI ID: " + p.upi_id, "small");
    add(card, "button", "💳 UPI से बुकिंग भुगतान").onclick = () => {
-    if (!confirm("कमरा देखे और मालिक से मिले बिना पैसे न भेजें। Kirazo भुगतान की गारंटी नहीं लेता। आगे बढ़ें?")) return;
+    if (!confirm("कमरा देखे और मालिक से मिले बिना पैसे न भेजें। Basavo भुगतान की गारंटी नहीं लेता। आगे बढ़ें?")) return;
     location.href = "upi://pay?pa=" + encodeURIComponent(p.upi_id) + "&pn=" + encodeURIComponent(p.owner_name) + "&cu=INR";
    };
    add(card, "button", "📋 UPI ID कॉपी करें", "grey").onclick = () =>
@@ -485,7 +484,7 @@ $("bookForm").onsubmit = async e => {
  e.preventDefault();
  const {error} = await db.from("bookings").insert({
   property_id: bookingId, name: val("bName"), phone: val("bPhone"), email: val("bEmail"),
-  address: val("bAddress"), aadhaar_last4: val("bAadhaar"), utr: val("bUtr") || null
+  address: val("bAddress"), utr: val("bUtr") || null
  });
  if (error) return alert("अनुरोध नहीं गया: " + error.message);
  $("bookDialog").close();
@@ -517,7 +516,7 @@ $("propertyForm").onsubmit = async e => {
   });
   if (error) throw error;
 
-  alert("प्रॉपर्टी जुड़ गई!");
+  alert("प्रॉपर्टी जमा हो गई। जाँच के बाद सबको दिखेगी।");
   $("propertyForm").reset();
   fillDistricts("propertyState", "propertyDistrict");
   if (marker) marker.remove();
