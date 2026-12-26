@@ -4,11 +4,11 @@
 <meta name="google-site-verification" content="DxUWvU0lbEpB3nJcHPuqgEm2oDmCFgeFrEfIDPtTccQ" />
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#f47721">
+<meta name="theme-color" content="#0f4c43">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>RENTMITRA - आपकी जगह आपका साथी</title>
+<title>Basavo - आपका अपना घर</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -55,10 +55,34 @@ section{border-radius:20px;box-shadow:0 4px 14px #0000000d}
 .category b{display:flex;width:52px;height:52px;margin:0 auto 6px;border-radius:50%;background:#fff1e7;align-items:center;justify-content:center;font-size:25px;border:2px solid transparent}
 .category.active{background:none}.category.active b{border-color:#f47721}
 .actions .heart{flex:0 0 48px;background:#fff1e7}
+/* Basavo theme */
+:root{--g:#0f4c43;--y:#f6b83c;--c:#fbf6ea}
+body{background:var(--c);font-family:system-ui,sans-serif}
+header{background:var(--g);border-radius:0 0 50% 50%/0 0 28px 28px;text-align:center;padding-bottom:30px}
+h3{color:var(--g)}
+section{border:1px solid #efe4cc;box-shadow:none}
+input,select,textarea{border:0;border-bottom:2px solid #d9ccae;border-radius:10px;background:#fffdf8}
+button,.btn{background:var(--g);border-radius:30px}
+.grey{background:#6d776f}
+.banner{background:var(--y);color:var(--g);border-radius:120px 120px 20px 20px;text-align:center;padding:30px 18px 18px}
+.banner button{background:var(--g);color:#fff}
+.category{background:none;color:var(--g)}
+.category b{width:60px;height:68px;border-radius:30px 30px 8px 8px;background:#e6efe9}
+.category.active b{background:var(--y);border-color:var(--g)}
+.listing{background:#fffdf8;border-color:#e6d9b8;border-radius:80px 80px 18px 18px;padding:10px}
+.listing img{border-radius:72px 72px 10px 10px}
+.price{display:inline-block;background:var(--y);color:var(--g);padding:7px 16px 7px 24px;clip-path:polygon(14px 0,100% 0,100% 100%,14px 100%,0 50%)}
+.actions .heart{background:#e6efe9}
+nav{left:12px;right:12px;bottom:10px;border:0;border-radius:40px;background:var(--g);overflow:hidden}
+nav button{background:none;color:#cfe0d9;border-radius:0}
+nav i{color:#cfe0d9}
+nav button.on{background:none;color:#fff}
+nav button.on i{background:var(--y);color:var(--g)}
+body{padding-bottom:110px}
 </style>
 </head>
 <body>
-<header><img src="icon-192.png" alt="" width="36" height="36" style="vertical-align:middle;border:2px solid #fff;border-radius:9px"> RENTMITRA<div>आपकी जगह, आपका अपना साथी।</div></header>
+<header><img src="icon-192.png" alt="" width="36" height="36" style="vertical-align:middle;border:2px solid #f6b83c;border-radius:9px"> Basavo<div>आपका अपना घर।</div></header>
 <main>
 <section id="homeTop">
  <input id="quick" type="search" enterkeyhint="search" placeholder="🔎 मोहल्ला, शहर या पिन खोजें">
@@ -118,7 +142,7 @@ section{border-radius:20px;box-shadow:0 4px 14px #0000000d}
   <input id="pincode" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" placeholder="पिन कोड">
   <input id="rent" type="number" min="1" required placeholder="मासिक किराया (₹)">
   <input id="upi" pattern="[A-Za-z0-9._\-]+@[A-Za-z0-9]+" placeholder="UPI ID (ज़रूरी नहीं), जैसे name@bank">
-  <p class="small">UPI ID सभी को दिखेगी। खाता नंबर, PIN या OTP कभी न लिखें।</p>
+  <p class="small">UPI ID जाँच के बाद ही सबको दिखेगी। खाता नंबर, PIN या OTP कभी न लिखें।</p>
   <textarea id="details" placeholder="पानी, बिजली, फर्नीचर आदि"></textarea>
   <p class="small">📍 मैप पर दबाकर सही जगह चुनें।</p>
   <div id="propertyMap"></div>
@@ -140,9 +164,8 @@ section{border-radius:20px;box-shadow:0 4px 14px #0000000d}
   <input id="bPhone" type="tel" maxlength="10" pattern="[6-9][0-9]{9}" required placeholder="मोबाइल नंबर">
   <input id="bEmail" type="email" required placeholder="ईमेल">
   <textarea id="bAddress" required placeholder="आपका पता"></textarea>
-  <input id="bAadhaar" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" required placeholder="आधार के आखिरी 4 अंक">
   <input id="bUtr" inputmode="numeric" maxlength="12" pattern="[0-9]{12}" placeholder="UPI UTR (नकद हो तो खाली)">
-  <p class="small">यह जानकारी सिर्फ़ इस प्रॉपर्टी के मालिक को दिखेगी। पूरा आधार नंबर न लिखें।</p>
+  <p class="small">यह जानकारी सिर्फ़ इस प्रॉपर्टी के मालिक को दिखेगी।</p>
   <button>अनुरोध भेजें</button>
   <button type="button" class="grey" onclick="bookDialog.close()">रद्द करें</button>
  </form>
@@ -153,7 +176,7 @@ section{border-radius:20px;box-shadow:0 4px 14px #0000000d}
  <button data-go="book"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg></i>मेरी बुकिंग</button>
  <button data-go="login"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4a4 4 0 100 8 4 4 0 000-8zM4 21c0-4 4-6 8-6s8 2 8 6"/></svg></i>लॉगिन</button>
 </nav>
-<footer>© 2026 RENTMITRA</footer>
+<footer>© 2026 Basavo</footer>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -339,7 +362,7 @@ function searchProperties() {
   const requests = bookings.filter(b => b.property_id === String(p.id));
   if (p.is_booked) add(card, "p", "🔒 बुक्ड", "price");
   if (mine) {
-   requests.forEach(b => add(card, "p", "बुकिंग अनुरोध: " + [b.name, b.phone, b.email, b.address, "आधार XXXX-" + b.aadhaar_last4, b.utr || "नकद"].join(" | "), "small"));
+   requests.forEach(b => add(card, "p", "बुकिंग अनुरोध: " + [b.name, b.phone, b.email, b.address, b.utr || "नकद"].join(" | "), "small"));
    add(card, "button", p.is_booked ? "🔓 फिर खाली करें" : "✅ पैसा मिला, बुक करें").onclick = async () => {
     if (!confirm(p.is_booked ? "फिर खाली दिखाएँ?" : "बैंक या हाथ में पैसा मिल गया है?")) return;
     const {error} = await db.rpc("set_booked", {pid: String(p.id), val: !p.is_booked});
@@ -356,10 +379,10 @@ function searchProperties() {
     $("bookDialog").showModal();
    };
   }
-  if (p.upi_id && !p.is_booked) {
+  if (p.upi_id && p.upi_verified && !p.is_booked) {
    add(card, "p", "UPI ID: " + p.upi_id, "small");
    add(card, "button", "💳 UPI से बुकिंग भुगतान").onclick = () => {
-    if (!confirm("कमरा देखे और मालिक से मिले बिना पैसे न भेजें। RENTMITRA भुगतान की गारंटी नहीं लेता। आगे बढ़ें?")) return;
+    if (!confirm("कमरा देखे और मालिक से मिले बिना पैसे न भेजें। Basavo भुगतान की गारंटी नहीं लेता। आगे बढ़ें?")) return;
     location.href = "upi://pay?pa=" + encodeURIComponent(p.upi_id) + "&pn=" + encodeURIComponent(p.owner_name) + "&cu=INR";
    };
    add(card, "button", "📋 UPI ID कॉपी करें", "grey").onclick = () =>
@@ -461,7 +484,7 @@ $("bookForm").onsubmit = async e => {
  e.preventDefault();
  const {error} = await db.from("bookings").insert({
   property_id: bookingId, name: val("bName"), phone: val("bPhone"), email: val("bEmail"),
-  address: val("bAddress"), aadhaar_last4: val("bAadhaar"), utr: val("bUtr") || null
+  address: val("bAddress"), utr: val("bUtr") || null
  });
  if (error) return alert("अनुरोध नहीं गया: " + error.message);
  $("bookDialog").close();
@@ -493,7 +516,7 @@ $("propertyForm").onsubmit = async e => {
   });
   if (error) throw error;
 
-  alert("प्रॉपर्टी जुड़ गई!");
+  alert("प्रॉपर्टी जमा हो गई। जाँच के बाद सबको दिखेगी।");
   $("propertyForm").reset();
   fillDistricts("propertyState", "propertyDistrict");
   if (marker) marker.remove();
@@ -512,6 +535,36 @@ $("propertyForm").onsubmit = async e => {
 showTab("prop");
 loadLocations();
 loadProperties();
+</script>
+<script>
+// मकान मालिक की अपनी प्रॉपर्टी
+async function renderMine() {
+ let box = $("myList");
+ if (!box) { box = add($("loggedInBox"), "div"); box.id = "myList"; }
+ const uid = user && user.id;
+ if (!uid) return box.innerHTML = "";
+ const {data, error} = await db.from("properties").select("*").eq("user_id", uid).order("created_at", {ascending: false});
+ if (!user || user.id !== uid) return;
+ box.innerHTML = "";
+ if (error) return add(box, "p", "लोड नहीं हुई: " + error.message, "small");
+ add(box, "h3", "🏠 मेरी प्रॉपर्टी (" + data.length + ")").style.marginTop = "16px";
+ data.forEach(p => {
+  const card = add(box, "div", "", "listing");
+  if (p.photo_url) add(card, "img").src = p.photo_url;
+  add(card, "h4", p.property_type + " - ₹" + p.rent);
+  add(card, "p", p.address, "small");
+  add(card, "p", !p.is_available ? "⏳ जाँच बाकी / छिपी हुई" : p.is_booked ? "🔒 बुक्ड" : "✅ ग्राहकों को दिख रही है", "small");
+  add(card, "button", "🗑️ डिलीट करें", "grey").onclick = async () => {
+   if (!confirm("ये प्रॉपर्टी डिलीट करें?")) return;
+   const res = await db.from("properties").delete().eq("id", p.id).select();
+   if (res.error || !res.data.length) return alert("डिलीट नहीं हुई।");
+   loadProperties();
+  };
+ });
+}
+const oldLoad = loadProperties;
+loadProperties = async () => { await oldLoad(); await renderMine(); };
+db.auth.onAuthStateChange(() => setTimeout(renderMine, 0));
 </script>
 </body>
 </html>
